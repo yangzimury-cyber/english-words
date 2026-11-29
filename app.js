@@ -34,7 +34,16 @@ function render(){
   $('#prev').disabled=idx===0;
   $('#done').hidden=!today.every(t=>st.seen.includes(t));
 }
-function speak(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang==='en-US');if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+let voices=[];
+const loadVoices=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang))}catch{}};
+loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch{}
+const rank=v=>/natural|online|premium|enhanced/i.test(v.name)?0:/Google US English/i.test(v.name)?1:/Samantha|Ava|Allison|Zira|Aria|Jenny/i.test(v.name)?2:5;
+function speak(w){try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;
+  const v=[...voices].sort((a,b)=>rank(a)-rank(b))[0];if(v)u.voice=v;
+  setTimeout(()=>speechSynthesis.speak(u),50);
+}catch{}}
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-w]');if(w)return speak(w.dataset.w);
   const d=e.target.closest('.dot');if(d)return show(+d.dataset.i);
