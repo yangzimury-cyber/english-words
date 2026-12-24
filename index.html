@@ -703,7 +703,7 @@
     <header class="header">
       <div class="title-wrap">
         <h1>🦁 오늘의 영단어 카드</h1>
-        <p class="subtitle" id="dateSubtitle">매일 새로운 5단어 · 총 38장</p>
+        <p class="subtitle" id="dateSubtitle">매일 새로운 5단어 · 총 48장</p>
       </div>
       <div class="speed-pill" role="group" aria-label="발음 속도">
         <button class="speed-btn" data-rate="0.75" id="speedSlow">🐢 천천히</button>
@@ -713,7 +713,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" id="tabDaily">✨ 오늘의 5단어</button>
-      <button class="tab-btn" id="tabAll">📚 전체 단어 (38)</button>
+      <button class="tab-btn" id="tabAll">📚 전체 단어 (48)</button>
     </div>
 
     <section id="dailyView">
@@ -1091,6 +1091,86 @@
         image: "cards/secondhand-card.jpg",
         wordAudio: "audio/secondhand.mp3",
         sentenceAudio: "audio/ex-secondhand.mp3"
+      },
+      {
+        id: "sensation",
+        word: "sensation",
+        example: "The cold wind gave him a chilly sensation on his cheeks.",
+        image: "cards/sensation-card.jpg",
+        wordAudio: "audio/sensation.mp3",
+        sentenceAudio: "audio/ex-sensation.mp3"
+      },
+      {
+        id: "various",
+        word: "various",
+        example: "The garden has various colorful flowers.",
+        image: "cards/various-card.jpg",
+        wordAudio: "audio/various.mp3",
+        sentenceAudio: "audio/ex-various.mp3"
+      },
+      {
+        id: "consider",
+        word: "consider",
+        example: "Please consider your friend's feelings before you speak.",
+        image: "cards/consider-card.jpg",
+        wordAudio: "audio/consider.mp3",
+        sentenceAudio: "audio/ex-consider.mp3"
+      },
+      {
+        id: "memorable",
+        word: "memorable",
+        example: "Our camping trip under the stars was so memorable!",
+        image: "cards/memorable-card.jpg",
+        wordAudio: "audio/memorable.mp3",
+        sentenceAudio: "audio/ex-memorable.mp3"
+      },
+      {
+        id: "hide-away",
+        word: "hide away",
+        example: "The squirrel likes to hide away acorns in the tree hole.",
+        image: "cards/hide-away-card.jpg",
+        wordAudio: "audio/hide-away.mp3",
+        sentenceAudio: "audio/ex-hide-away.mp3"
+      },
+      {
+        id: "hermit",
+        word: "hermit",
+        example: "The gentle hermit lived quietly in a cozy cabin in the woods.",
+        image: "cards/hermit-card.jpg",
+        wordAudio: "audio/hermit.mp3",
+        sentenceAudio: "audio/ex-hermit.mp3"
+      },
+      {
+        id: "suds",
+        word: "suds",
+        example: "The bathtub was filled with soft, bubbly suds!",
+        image: "cards/suds-card.jpg",
+        wordAudio: "audio/suds.mp3",
+        sentenceAudio: "audio/ex-suds.mp3"
+      },
+      {
+        id: "sudsed",
+        word: "sudsed",
+        example: "She sudsed up her hands with soap before dinner.",
+        image: "cards/sudsed-card.jpg",
+        wordAudio: "audio/sudsed.mp3",
+        sentenceAudio: "audio/ex-sudsed.mp3"
+      },
+      {
+        id: "phony",
+        word: "phony",
+        example: "The detective spotted the phony mustache right away!",
+        image: "cards/phony-card.jpg",
+        wordAudio: "audio/phony.mp3",
+        sentenceAudio: "audio/ex-phony.mp3"
+      },
+      {
+        id: "forage",
+        word: "forage",
+        example: "The little rabbits forage for berries and fresh leaves.",
+        image: "cards/forage-card.jpg",
+        wordAudio: "audio/forage.mp3",
+        sentenceAudio: "audio/ex-forage.mp3"
       }
     ];
 
@@ -1639,6 +1719,7 @@
       }
     });
 
+    tabAll.textContent = `📚 전체 단어 (${VOCAB_DB.length})`;
     renderDaily();
     renderLibrary();
   </script>
