@@ -1207,222 +1207,100 @@
       return arr.slice(0, count);
     }
 
-    // ===== 간격 반복학습(망각곡선, Spaced Repetition) =====
-    // 단어 고유 id를 key로 localStorage[vocab_srs_v1]에
-    // {level, nextDue, lastReviewed, choice, baseLevel}을 저장한다.
-    // (berserk, exact처럼 같은 단어가 여러 카드로 있을 수 있어 word가 아닌 id를 쓴다.)
-    // choice: 'unknown'(🤔 뭐더라?) | 'known'(👍 아는 거!)
-    //         (예전 3버튼 버전의 'unsure'(헷갈리는 거) 기록은 'unknown'으로 읽는다.)
-    // baseLevel: 그날 처음 버튼을 누르기 전의 레벨. 같은 날 버튼을 바꿔 눌러도
-    //            이 값을 기준으로 계산해 기록이 꼬이지 않는다.
-    const SRS_STORAGE_KEY = "vocab_srs_v1";
-    const SRS_DECK_SIZE = 5;
-    // 레벨 0(새 단어/🤔 뭐더라?) → 1일, 레벨 1 → 7일, 2 → 14일, 3 → 30일(최대)
-    const SRS_MAX_LEVEL = 3;
-    const SRS_INTERVALS = [1, 7, 14, 30];
-    const SRS_CHOICES = ["unknown", "known"];
-    const SESSION_DECK_KEY = "vocab_deck_ids";
-    const SESSION_SERVED_KEY = "vocab_served_ids";
+    // ===== 랜덤 한 바퀴 반복 + 연속 7번이면 60일 뒤 확인 =====
+    // words[id] = {streak, nextDue, lastReviewed, choice, base}
+    // nextDue가 비어 있으면 랜덤 반복 대상, 날짜가 있으면 그날까지 제외
+    const STORE_KEY = "vocab_random_v1";
+    const DECK_SIZE = 5;
+    const GOAL = 7;
+    const REST_DAYS = 60;
 
-    function clampSrsLevel(level) {
-      const n = Number(level);
-      if (!isFinite(n)) return 0;
-      return Math.max(0, Math.min(SRS_MAX_LEVEL, Math.floor(n)));
+    function loadStore() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+      return Object.assign({ words: {}, seen: [], date: "", deck: [], retry: [] }, d);
     }
-
-    function loadSrs() {
-      try {
-        const raw = localStorage.getItem(SRS_STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object") return {};
-        const words = parsed.words && typeof parsed.words === "object" ? parsed.words : parsed;
-        const clean = {};
-        Object.keys(words).forEach((id) => {
-          const rec = words[id];
-          if (rec && typeof rec === "object" && typeof rec.nextDue === "string") {
-            clean[id] = {
-              level: clampSrsLevel(rec.level),
-              nextDue: rec.nextDue,
-              lastReviewed: typeof rec.lastReviewed === "string" ? rec.lastReviewed : "",
-              choice: rec.choice === "known" ? "known" : (rec.choice === "unknown" || rec.choice === "unsure" ? "unknown" : null),
-              baseLevel: typeof rec.baseLevel === "number" && isFinite(rec.baseLevel) ? clampSrsLevel(rec.baseLevel) : null
-            };
-          }
-        });
-        return clean;
-      } catch (e) {
-        return {};
-      }
+    function saveStore(patch) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign(loadStore(), patch))); } catch (e) {}
     }
-
-    function saveSrs(words) {
-      try {
-        localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify({ version: 1, words }));
-      } catch (e) {}
-    }
-
-    function parseDateKey(key) {
-      const parts = String(key).split("-").map(Number);
-      return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
-    }
-
-    function formatDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
+    function loadSrs() { return loadStore().words; }
 
     function addDaysToKey(key, days) {
-      const dt = parseDateKey(key);
-      dt.setDate(dt.getDate() + days);
-      return formatDateKey(dt);
+      const [y, m, d] = key.split("-").map(Number);
+      const t = new Date(y, m - 1, d + days);
+      return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
     }
-
-    function daysBetweenKeys(fromKey, toKey) {
-      const ms = parseDateKey(toKey).getTime() - parseDateKey(fromKey).getTime();
-      return Math.round(ms / 86400000);
-    }
-
-    // 오늘 이미 눌러 둔 카드인지(오늘 고른 버튼) 구한다. choice가 없는 옛 기록은 level로 되짚는다.
     function getChoiceForToday(rec) {
-      if (!rec || rec.lastReviewed !== todayKey) return null;
-      if (rec.choice === "known" || rec.choice === "unknown") return rec.choice;
-      return clampSrsLevel(rec.level) > 0 ? "known" : "unknown";
-    }
-
-    // 오늘의 기준 레벨(그날 처음 누르기 전 레벨). 같은 날 버튼을 바꿔 눌러도 이 값을 쓴다.
-    function getBaseLevel(rec) {
-      if (!rec) return 0;
-      if (rec.lastReviewed === todayKey) {
-        if (typeof rec.baseLevel === "number") return clampSrsLevel(rec.baseLevel);
-        // baseLevel이 없던 옛 기록이 오늘 눌린 경우는 되짚을 수 있는 만큼만 복원한다.
-        return getChoiceForToday(rec) === "known" ? clampSrsLevel(clampSrsLevel(rec.level) - 1) : 0;
-      }
-      return clampSrsLevel(rec.level);
-    }
-
-    // 두 버튼의 결과: level과 다음 복습까지 며칠(days)인지 계산한다.
-    //  - unknown(🤔 뭐더라?): level 0, +1일 (내일 다시)
-    //  - known(👍 아는 거!): 한 단계 올리고(최대 3) 그 단계 간격(7→14→30일)
-    function computeSrsResult(baseLevel, choice) {
-      const prevLevel = clampSrsLevel(baseLevel);
-      if (choice === "known") {
-        const level = Math.min(SRS_MAX_LEVEL, prevLevel + 1);
-        return { level, days: SRS_INTERVALS[level] };
-      }
-      return { level: 0, days: SRS_INTERVALS[0] };
+      return rec && rec.lastReviewed === todayKey ? rec.choice : null;
     }
 
     function rateCardSrs(cardId, choice) {
-      const normalized = choice === "known" ? "known" : "unknown";
-      const words = loadSrs();
-      const prev = words[cardId];
-      const baseLevel = getBaseLevel(prev);
-      const result = computeSrsResult(baseLevel, normalized);
-      const nextDue = addDaysToKey(todayKey, result.days);
-      words[cardId] = { level: result.level, nextDue, lastReviewed: todayKey, choice: normalized, baseLevel };
-      saveSrs(words);
-      return words[cardId];
+      const store = loadStore();
+      const prev = store.words[cardId] || { streak: 0, nextDue: "" };
+      // 같은 날 고쳐 눌러도 그날 처음 상태를 기준으로 계산 (하루 한 번만 +1)
+      const base = prev.lastReviewed === todayKey ? prev.base : { streak: prev.streak, nextDue: prev.nextDue };
+      let streak = 0;
+      let nextDue = "";
+      if (choice === "known") {
+        if (base.nextDue > todayKey) {
+          streak = base.streak; // 쉬는 중에 미리 본 단어는 그대로
+          nextDue = base.nextDue;
+        } else {
+          streak = Math.min(GOAL, base.streak + 1);
+          if (streak >= GOAL) nextDue = addDaysToKey(todayKey, REST_DAYS);
+        }
+      }
+      store.words[cardId] = { streak, nextDue, lastReviewed: todayKey, choice, base };
+      if (!store.seen.includes(cardId)) store.seen.push(cardId);
+      saveStore({ words: store.words, seen: store.seen });
     }
 
     function getSrsBadge(card, words) {
       const rec = words[card.id];
-      if (!rec || !rec.nextDue) return { text: "새 단어", cls: "new" };
-      if (rec.nextDue <= todayKey) return { text: "오늘 복습", cls: "due" };
-      const days = Math.max(1, daysBetweenKeys(todayKey, rec.nextDue));
-      if (days === 1) return { text: "내일 다시", cls: "later" };
+      if (!rec) return { text: "새 단어", cls: "new" };
+      if (!rec.nextDue) return { text: `연속 ${rec.streak}/${GOAL}`, cls: "later" };
+      if (rec.nextDue <= todayKey) return { text: "오늘 확인", cls: "due" };
+      const days = Math.round((new Date(rec.nextDue) - new Date(todayKey)) / 86400000);
       return { text: `${days}일 뒤`, cls: "later" };
     }
 
-    function readSessionIds(key) {
-      try {
-        const arr = JSON.parse(sessionStorage.getItem(key) || "[]");
-        return Array.isArray(arr) ? arr.filter((id) => typeof id === "string") : [];
-      } catch (e) {
-        return [];
+    function shuffle(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
       }
+      return a;
     }
 
-    function writeSessionIds(key, ids) {
-      try {
-        sessionStorage.setItem(key, JSON.stringify(ids));
-      } catch (e) {}
-    }
-
-    // 1순위: 복습 기한이 오거나 지난 단어(오래 밀린 순 → 낮은 레벨 순)
-    // 2순위: 한 번도 학습 기록이 없는 새 단어(날짜 시드 순서)
-    // 3순위: 다음 복습일이 가장 가까운 단어
-    function buildOrderedPool() {
-      const words = loadSrs();
-      const dayOrder = seededPick(VOCAB_DB, VOCAB_DB.length, `${todayKey}#srs`);
-      const orderIndex = new Map();
-      dayOrder.forEach((c, i) => orderIndex.set(c.id, i));
-
-      const due = [];
-      const fresh = [];
-      const upcoming = [];
-      dayOrder.forEach((card) => {
-        const rec = words[card.id];
-        if (!rec || !rec.nextDue) fresh.push(card);
-        else if (rec.nextDue <= todayKey) due.push(card);
-        else upcoming.push(card);
-      });
-
-      const byDueDate = (a, b) => {
-        const ra = words[a.id];
-        const rb = words[b.id];
-        if (ra.nextDue !== rb.nextDue) return ra.nextDue < rb.nextDue ? -1 : 1;
-        const la = Number(ra.level) || 0;
-        const lb = Number(rb.level) || 0;
-        if (la !== lb) return la - lb;
-        return orderIndex.get(a.id) - orderIndex.get(b.id);
-      };
-      due.sort(byDueDate);
-      upcoming.sort(byDueDate);
-      return [...due, ...fresh, ...upcoming];
-    }
-
+    // 1) 60일이 지난 확인 단어  2) 이번 바퀴에서 아직 안 본 단어  3) 다음 바퀴
     function pickNextDeck() {
-      const pool = buildOrderedPool();
-      let served = readSessionIds(SESSION_SERVED_KEY);
-      const servedSet = new Set(served);
-      let remaining = pool.filter((c) => !servedSet.has(c.id));
-
-      if (remaining.length === 0) {
-        // 이번 세션에서 모든 단어를 한 바퀴 다 봤으면 처음부터 다시
-        served = [];
-        remaining = pool.slice();
-      }
-
-      const deck = remaining.slice(0, SRS_DECK_SIZE);
-      if (deck.length < SRS_DECK_SIZE) {
-        // 남은 후보가 5개가 안 되면 다음 복습일이 가까운 순으로 채운다
-        const picked = new Set(deck.map((c) => c.id));
-        for (const card of pool) {
-          if (deck.length >= SRS_DECK_SIZE) break;
-          if (!picked.has(card.id)) {
-            deck.push(card);
-            picked.add(card.id);
-          }
+      const store = loadStore();
+      const rec = (c) => store.words[c.id] || {};
+      const current = new Set(store.deck);
+      const due = VOCAB_DB.filter((c) => rec(c).nextDue && rec(c).nextDue <= todayKey)
+        .sort((a, b) => rec(a).nextDue.localeCompare(rec(b).nextDue));
+      const active = VOCAB_DB.filter((c) => !rec(c).nextDue);
+      const unseen = shuffle(active.filter((c) => !store.seen.includes(c.id) && !current.has(c.id)));
+      let deck = due.concat(unseen).slice(0, DECK_SIZE);
+      if (deck.length < DECK_SIZE) {
+        store.seen = []; // 한 바퀴 끝
+        const resting = VOCAB_DB.filter((c) => rec(c).nextDue > todayKey)
+          .sort((a, b) => rec(a).nextDue.localeCompare(rec(b).nextDue));
+        const rest = shuffle(active).sort((a, b) => current.has(a.id) - current.has(b.id));
+        for (const c of rest.concat(resting)) {
+          if (deck.length < DECK_SIZE && !deck.includes(c)) deck.push(c);
         }
       }
-
-      const nextServed = served.slice();
-      deck.forEach((c) => {
-        if (!nextServed.includes(c.id)) nextServed.push(c.id);
-      });
-      writeSessionIds(SESSION_SERVED_KEY, nextServed);
-      writeSessionIds(SESSION_DECK_KEY, deck.map((c) => c.id));
+      saveStore({ seen: store.seen, date: todayKey, deck: deck.map((c) => c.id), retry: [] });
       return deck;
     }
 
     function restoreOrPickDeck() {
-      const savedIds = readSessionIds(SESSION_DECK_KEY);
-      if (savedIds.length === SRS_DECK_SIZE) {
-        const cards = savedIds.map((id) => VOCAB_DB.find((c) => c.id === id) || null);
-        if (cards.every(Boolean)) return cards;
+      const store = loadStore();
+      if (store.date === todayKey) {
+        const cards = store.deck.map((id) => VOCAB_DB.find((c) => c.id === id));
+        if (cards.length && cards.every(Boolean)) return cards;
       }
       return pickNextDeck();
     }
@@ -1438,6 +1316,32 @@
     let finishedToday = false;
     let playbackRate = 1;
 
+    // "뭐더라?" 단어는 덱 끝에 한 번 더 (두 번째 답은 기록하지 않음)
+    let retryIds = loadStore().retry.filter((id) => dailyDeck.some((c) => c.id === id));
+    let retryAnswers = {};
+    let editableIndex = null; // 오늘 처음 답한 카드는 떠나기 전까지 고칠 수 있음
+
+    function getQueue() {
+      return dailyDeck.concat(retryIds.map((id) => VOCAB_DB.find((c) => c.id === id)));
+    }
+    function syncRetry(cardId) {
+      const unknown = getChoiceForToday(loadSrs()[cardId]) === "unknown";
+      if (unknown && !retryIds.includes(cardId)) retryIds.push(cardId);
+      if (!unknown) retryIds = retryIds.filter((id) => id !== cardId);
+      saveStore({ retry: retryIds });
+    }
+    function goTo(index, autoPlay) {
+      currentIndex = index;
+      revealed = false;
+      editableIndex = null;
+      renderDaily();
+      if (autoPlay) playCurrentWord();
+    }
+    function playCurrentWord() {
+      const card = getQueue()[currentIndex];
+      playAudio(card.wordAudio, card.word, revealed ? playWordBtn : mysteryListenBtn);
+    }
+
     const player = document.getElementById("player");
     const playWordBtn = document.getElementById("playWordBtn");
     const playSentenceBtn = document.getElementById("playSentenceBtn");
@@ -1448,6 +1352,7 @@
       if (activeBtn) activeBtn.classList.add("playing");
 
       player.pause();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       player.src = (window.VOCAB_AUDIO && window.VOCAB_AUDIO[src]) || src;
       player.playbackRate = playbackRate;
 
@@ -1467,7 +1372,12 @@
         }
       };
 
-      player.play().catch(() => {
+      player.play().catch((err) => {
+        // 재생이 끊겼거나 자동재생이 막힌 경우
+        if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) {
+          clearActive();
+          return;
+        }
         player.onerror();
       });
     }
@@ -1493,9 +1403,11 @@
       studyArea.classList.remove("hidden");
       doneScreen.classList.add("hidden");
 
-      const card = dailyDeck[currentIndex];
+      const queue = getQueue();
+      const card = queue[currentIndex];
+      const isRetry = currentIndex >= dailyDeck.length;
       document.getElementById("dateSubtitle").textContent = `${todayKey} 오늘의 5단어 · 전체 ${VOCAB_DB.length}장`;
-      document.getElementById("deckLabel").textContent = `오늘의 카드 (${currentIndex + 1} / ${dailyDeck.length})`;
+      document.getElementById("deckLabel").textContent = `오늘의 카드 (${currentIndex + 1} / ${queue.length})`;
 
       const mysteryBox = document.getElementById("mysteryBox");
       const img = document.getElementById("cardImg");
@@ -1506,13 +1418,13 @@
       const rateKnowBtn = document.getElementById("rateKnowBtn");
       const srsWords = loadSrs();
       const rec = srsWords[card.id];
-      const todayChoice = getChoiceForToday(rec);
+      const todayChoice = isRetry ? retryAnswers[card.id] : getChoiceForToday(rec);
 
       if (!revealed) {
         mysteryBox.classList.remove("hidden");
         img.classList.add("hidden");
         audioCard.classList.add("hidden");
-        document.getElementById("mysteryStep").textContent = `${currentIndex + 1} / ${dailyDeck.length}번째 단어`;
+        document.getElementById("mysteryStep").textContent = isRetry ? "🔁 한 번 더!" : `${currentIndex + 1} / ${dailyDeck.length}번째 단어`;
         document.getElementById("mysteryWord").textContent = card.word;
       } else {
         mysteryBox.classList.add("hidden");
@@ -1550,7 +1462,7 @@
         nextBtn.classList.remove("finish");
       } else {
         nextBtn.disabled = false;
-        if (currentIndex === dailyDeck.length - 1) {
+        if (currentIndex === queue.length - 1) {
           nextBtn.textContent = "오늘 끝! 🎉";
           nextBtn.classList.add("finish");
         } else {
@@ -1561,18 +1473,14 @@
 
       const pillsRow = document.getElementById("pillsRow");
       pillsRow.innerHTML = "";
-      dailyDeck.forEach((c, idx) => {
+      queue.forEach((c, idx) => {
         const btn = document.createElement("button");
         btn.className = "card-pill";
         if (idx === currentIndex) btn.classList.add("current");
         const rec = srsWords[c.id];
-        if (rec && rec.lastReviewed === todayKey) btn.classList.add("rated");
-        btn.textContent = `${idx + 1}. ${c.word}`;
-        btn.onclick = () => {
-          currentIndex = idx;
-          revealed = false;
-          renderDaily();
-        };
+        if (idx < dailyDeck.length ? getChoiceForToday(rec) : retryAnswers[c.id]) btn.classList.add("rated");
+        btn.textContent = idx < dailyDeck.length ? `${idx + 1}. ${c.word}` : `🔁 ${c.word}`;
+        btn.onclick = () => goTo(idx, false);
         pillsRow.appendChild(btn);
       });
     }
@@ -1615,46 +1523,46 @@
       });
     }
 
-    mysteryListenBtn.onclick = () => {
-      const card = dailyDeck[currentIndex];
-      playAudio(card.wordAudio, card.word, mysteryListenBtn);
-    };
+    mysteryListenBtn.onclick = playCurrentWord;
 
-    // 두 버튼 중 하나를 누르면 즉시 망각곡선 복습 기록을 저장하면서 그림카드가 펼쳐진다.
-    // 공개된 뒤 다른 버튼으로 고쳐 눌러도 rateCardSrs가 baseLevel 기준으로 재계산한다.
+    // 두 버튼 중 하나를 누르면 즉시 학습 기록을 저장하면서 그림카드가 펼쳐진다.
+    // 처음 답한 카드는 떠나기 전까지 고쳐 누를 수 있다.
     function handleRateChoice(choice) {
-      rateCardSrs(dailyDeck[currentIndex].id, choice);
+      const id = getQueue()[currentIndex].id;
+      const firstReveal = !revealed;
+      if (currentIndex >= dailyDeck.length) {
+        retryAnswers[id] = choice;
+      } else {
+        const rec = loadSrs()[id];
+        const answered = getChoiceForToday(rec);
+        if (!answered) editableIndex = currentIndex;
+        // 나중에 "아는 거!"로 올려 누르는 것은 반영하지 않음
+        if (!answered || editableIndex === currentIndex || choice === "unknown") rateCardSrs(id, choice);
+        syncRetry(id);
+      }
       revealed = true;
       renderDaily();
+      if (firstReveal) playCurrentWord(); // 그림카드가 보일 때 자동 발음
     }
 
     document.getElementById("rateForgotBtn").onclick = () => handleRateChoice("unknown");
     document.getElementById("rateKnowBtn").onclick = () => handleRateChoice("known");
 
-    playWordBtn.onclick = () => {
-      const card = dailyDeck[currentIndex];
-      playAudio(card.wordAudio, card.word, playWordBtn);
-    };
+    playWordBtn.onclick = playCurrentWord;
 
     playSentenceBtn.onclick = () => {
-      const card = dailyDeck[currentIndex];
+      const card = getQueue()[currentIndex];
       playAudio(card.sentenceAudio, card.example, playSentenceBtn);
     };
 
     document.getElementById("prevBtn").onclick = () => {
-      if (currentIndex > 0) {
-        currentIndex--;
-        revealed = false;
-        renderDaily();
-      }
+      if (currentIndex > 0) goTo(currentIndex - 1, false);
     };
 
     document.getElementById("nextBtn").onclick = () => {
       if (!revealed) return;
-      if (currentIndex < dailyDeck.length - 1) {
-        currentIndex++;
-        revealed = false;
-        renderDaily();
+      if (currentIndex < getQueue().length - 1) {
+        goTo(currentIndex + 1, true); // 다음 버튼: 자동 발음
       } else {
         finishedToday = true;
         renderDaily();
@@ -1667,6 +1575,9 @@
         sessionStorage.setItem("vocab_round_offset", String(roundOffset));
       } catch (e) {}
       dailyDeck = pickNextDeck();
+      retryIds = [];
+      retryAnswers = {};
+      editableIndex = null;
       currentIndex = 0;
       revealed = false;
       finishedToday = false;
@@ -1676,10 +1587,8 @@
     document.getElementById("shuffleBtn").onclick = pickNextFive;
     document.getElementById("moreBtn").onclick = pickNextFive;
     document.getElementById("reviewBtn").onclick = () => {
-      currentIndex = 0;
-      revealed = false;
       finishedToday = false;
-      renderDaily();
+      goTo(0, true);
     };
 
     document.querySelectorAll(".speed-btn").forEach((btn) => {
@@ -1719,8 +1628,7 @@
         if (revealed) document.getElementById("nextBtn").click();
       } else if (e.key === " " && document.activeElement?.tagName !== "BUTTON") {
         e.preventDefault();
-        const card = dailyDeck[currentIndex];
-        playAudio(card.wordAudio, card.word, revealed ? playWordBtn : mysteryListenBtn);
+        playCurrentWord();
       }
     });
 
