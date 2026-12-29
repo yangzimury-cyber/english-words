@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>오늘의 영단어 카드</title>
+  <style>
+    :root {
+      --bg: #FAF4E8;
+      --bg-soft: #F3E9D4;
+      --card: #FFFDF8;
+      --ink: #0D1B3E;
+      --ink-muted: #4E5B78;
+      --teal: #166D8A;
+      --teal-soft: #E3F3F8;
+      --gold: #F5B82E;
+      --gold-soft: #FFF3D1;
+      --border: #EBD9B4;
+      --shadow: 0 10px 28px rgba(13, 27, 62, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161A24;
+        --bg-soft: #202636;
+        --card: #222938;
+        --ink: #F7F4EC;
+        --ink-muted: #B6C0D4;
+        --teal: #62C3E2;
+        --teal-soft: #1B3847;
+        --gold: #F7C948;
+        --gold-soft: #3A3018;
+        --border: #384158;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      min-height: 100vh;
+    }
+
+    body {
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 760px) {
+      body {
+        padding: 22px 26px calc(32px + env(safe-area-inset-bottom));
+      }
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .speed-pill {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .speed-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--card);
+      color: var(--teal);
+      box-shadow: 0 2px 6px rgba(13, 27, 62, 0.08);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 14px;
+      line-height: 1.2;
+      padding: 5px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 10px rgba(13, 27, 62, 0.08);
+    }
+
+    .daily-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .daily-layout {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .daily-layout {
+        grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+        gap: 28px;
+      }
+    }
+
+    .card-stage {
+      background: var(--card);
+      border: 2.5px solid var(--gold);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .mystery-box {
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--bg);
+      border-radius: 16px;
+      gap: 16px;
+    }
+
+    .mystery-step {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .mystery-word {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: clamp(36px, 9vw, 48px);
+      line-height: 1.1;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .mystery-hint {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .mystery-listen-btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 22px;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 18px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .mystery-listen-btn:active {
+      transform: scale(0.97);
+    }
+
+    .card-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      background: #FAF4E8;
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .card-img:not(.hidden) {
+      animation: cardReveal 0.22s ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-img:not(.hidden) {
+        animation: none;
+      }
+    }
+
+    @media (min-width: 760px) {
+      .mystery-box {
+        min-height: min(520px, calc(100vh - 210px));
+        padding: 36px 28px;
+        gap: 20px;
+      }
+
+      .mystery-word {
+        font-size: clamp(44px, 5vw, 60px);
+      }
+
+      .mystery-hint {
+        font-size: 17px;
+      }
+
+      .card-img {
+        max-height: calc(100vh - 190px);
+        object-fit: contain;
+      }
+
+      .controls-panel {
+        gap: 16px;
+      }
+
+      .audio-btn {
+        padding: 20px 14px;
+        font-size: 20px;
+      }
+
+      .nav-btn {
+        padding: 17px 14px;
+        font-size: 19px;
+      }
+
+      .card-pill {
+        padding: 10px 6px;
+        font-size: 13px;
+      }
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .audio-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .audio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .audio-btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 16px 12px;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.97);
+    }
+
+    .audio-btn.primary {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .audio-btn.secondary {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .audio-btn.playing {
+      outline: 3px solid var(--gold);
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 17px;
+      padding: 14px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-btn.finish {
+      border-color: var(--gold);
+      background: var(--gold);
+      color: #0D1B3E;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .deck-bar {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .deck-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .deck-label {
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 17px;
+    }
+
+    .shuffle-btn {
+      border: 1.5px solid var(--border);
+      background: var(--gold-soft);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pills-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .card-pill {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-pill.rated {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .card-pill.current {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .done-screen {
+      background: var(--card);
+      border: 2.5px solid var(--gold);
+      border-radius: 24px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .done-emoji {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .done-title {
+      margin: 0 0 8px;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 28px;
+    }
+
+    .done-sub {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .done-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .done-chip {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .done-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .rate-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .rate-prompt {
+      margin: 0 0 10px;
+      text-align: center;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--teal);
+      word-break: keep-all;
+    }
+
+    .rate-prompt.revealed {
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .rate-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 8px 8px;
+      min-height: 54px;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: clamp(15px, 4.2vw, 17px);
+      line-height: 1.15;
+      text-align: center;
+      word-break: keep-all;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      -webkit-appearance: none;
+    }
+
+    .rate-emoji {
+      font-size: 1.2em;
+      line-height: 1;
+    }
+
+    .rate-label {
+      display: block;
+    }
+
+    .rate-btn:active {
+      transform: scale(0.97);
+    }
+
+    .rate-btn.forgot {
+      background: var(--gold-soft);
+      color: var(--ink);
+    }
+
+    .rate-btn.known {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .rate-btn.forgot.selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0D1B3E;
+      box-shadow: 0 0 0 3px rgba(245, 184, 46, 0.35);
+    }
+
+    .rate-btn.known.selected {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: var(--card);
+      box-shadow: 0 0 0 3px rgba(22, 109, 138, 0.25);
+    }
+
+    .rate-btn.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      font-family: "Pretendard", sans-serif;
+      font-size: 0.72em;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    @media (min-width: 760px) {
+      .rate-btn {
+        padding: 10px 8px;
+        min-height: 64px;
+        font-size: clamp(15px, 1.6vw, 18px);
+      }
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .library-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 960px) {
+      .library-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    .lib-item {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lib-thumb {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #FAF4E8;
+    }
+
+    .lib-speak {
+      width: 100%;
+      border: 0;
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-family: "Jua", "Pretendard", sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .lib-thumb-wrap {
+      position: relative;
+      line-height: 0;
+    }
+
+    .srs-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      background: var(--card);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(13, 27, 62, 0.12);
+      pointer-events: none;
+    }
+
+    .srs-badge.later {
+      background: var(--teal-soft);
+      color: var(--teal);
+      border-color: transparent;
+    }
+
+    .srs-badge.due {
+      background: var(--gold);
+      color: #0D1B3E;
+      border-color: var(--gold);
+    }
+
+    .srs-badge.graduated {
+      background: #DDF3EA;
+      color: #14614D;
+      border-color: transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .srs-badge.graduated {
+        background: #1F3B32;
+        color: #8EE2C6;
+      }
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .add-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--teal);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 14px;
+      background: var(--teal-soft);
+      border-radius: 999px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>🦁 오늘의 영단어 카드</h1>
+        <p class="subtitle" id="dateSubtitle">매일 새로운 5단어 · 총 48장</p>
+      </div>
+      <div class="speed-pill" role="group" aria-label="발음 속도">
+        <button class="speed-btn" data-rate="0.75" id="speedSlow">🐢 천천히</button>
+        <button class="speed-btn active" data-rate="1" id="speedNormal">🐇 보통</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabDaily">✨ 오늘의 5단어</button>
+      <button class="tab-btn" id="tabAll">📚 전체 단어 (48)</button>
+    </div>
+
+    <section id="dailyView">
+      <div id="studyArea">
+        <div class="daily-layout">
+          <div class="card-stage">
+            <div id="mysteryBox" class="mystery-box">
+              <div class="mystery-step" id="mysteryStep">1 / 5번째 단어</div>
+              <div class="mystery-word" id="mysteryWord">impostor</div>
+              <button class="mystery-listen-btn" id="mysteryListenBtn">🔊 발음 듣기</button>
+              <p class="mystery-hint">이게 무슨 뜻일까? 먼저 떠올려 보세요!</p>
+            </div>
+            <img id="cardImg" class="card-img hidden" src="" alt="단어 그림카드" />
+          </div>
+
+          <div class="controls-panel">
+            <div class="rate-card" id="rateCard">
+              <p class="rate-prompt" id="ratePrompt">단어만 보고 먼저 골라 보세요!</p>
+              <div class="rate-grid">
+                <button class="rate-btn forgot" id="rateForgotBtn" type="button" aria-pressed="false"><span class="rate-emoji">🤔</span><span class="rate-label">뭐더라?</span></button>
+                <button class="rate-btn known" id="rateKnowBtn" type="button" aria-pressed="false"><span class="rate-emoji">👍</span><span class="rate-label">아는 거!</span></button>
+              </div>
+            </div>
+
+            <div class="audio-card" id="audioCard">
+              <div class="audio-grid">
+                <button class="audio-btn primary" id="playWordBtn">🔊 단어 듣기</button>
+                <button class="audio-btn secondary" id="playSentenceBtn">💬 문장 듣기</button>
+              </div>
+            </div>
+
+            <div class="nav-row">
+              <button class="nav-btn" id="prevBtn">◀ 이전</button>
+              <button class="nav-btn" id="nextBtn">다음 ▶</button>
+            </div>
+
+            <div class="deck-bar">
+              <div class="deck-top">
+                <div class="deck-label" id="deckLabel">오늘의 카드 (1 / 5)</div>
+                <button class="shuffle-btn" id="shuffleBtn">🎲 다른 5개 뽑기</button>
+              </div>
+              <div class="pills-row" id="pillsRow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="doneScreen" class="done-screen hidden">
+        <div class="done-emoji">🎉</div>
+        <h2 class="done-title">오늘의 5단어 끝!</h2>
+        <p class="done-sub">오늘 만난 단어들을 머릿속 그림으로 잘 담아 두었어요.<br>복습할 단어와 새 단어로 또 만나요!</p>
+        <div class="done-words" id="doneWords"></div>
+        <div class="done-actions">
+          <button class="nav-btn" id="reviewBtn">📖 다시 보기</button>
+          <button class="nav-btn finish" id="moreBtn">🎲 다른 5개 더</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="allView" class="hidden">
+      <div class="library-grid" id="libraryGrid"></div>
+    </section>
+
+    <footer class="footer-note">
+      <div>단어만 보고 🤔 뭐더라? / 👍 아는 거! 중에 누르면 그림카드가 열려요.</div>
+      <a class="add-link" href="prompt:오늘의 영단어 카드에 새 단어 그림카드를 더 추가하고 싶어요!">➕ 새 단어 카드 추가 요청하기</a>
+    </footer>
+  </div>
+
+  <audio id="player" preload="auto"></audio>
+  <script src="audio-data.js"></script>
+
+  <script>
+    const VOCAB_DB = [
+      {
+        id: "impostor",
+        word: "impostor",
+        example: "Someone pretending to be someone else!",
+        definition: "Someone pretending to be someone else!",
+        definitionAudio: "audio/def-impostor.mp3",
+        image: "cards/impostor-card.jpg",
+        wordAudio: "audio/impostor.mp3",
+        sentenceAudio: "audio/ex-impostor.mp3"
+      },
+      {
+        id: "berserk",
+        word: "berserk",
+        example: "The puppy went berserk!",
+        definition: "Wild and out of control!",
+        definitionAudio: "audio/def-berserk.mp3",
+        image: "cards/berserk-card.jpg",
+        wordAudio: "audio/berserk.mp3",
+        sentenceAudio: "audio/ex-berserk.mp3"
+      },
+      {
+        id: "berserk-angry",
+        word: "berserk",
+        example: "The little dino went berserk!",
+        definition: "Super angry and wild!",
+        definitionAudio: "audio/def-berserk-angry.mp3",
+        image: "cards/berserk-angry-card.jpg",
+        wordAudio: "audio/berserk.mp3",
+        sentenceAudio: "audio/ex-berserk-angry.mp3"
+      },
+      {
+        id: "exact",
+        word: "exact",
+        example: "That is the exact size!",
+        definition: "Just right, with no mistake!",
+        definitionAudio: "audio/def-exact.mp3",
+        image: "cards/exact-card.jpg",
+        wordAudio: "audio/exact.mp3",
+        sentenceAudio: "audio/ex-exact.mp3"
+      },
+      {
+        id: "dimple",
+        word: "dimple",
+        example: "She has a cute dimple!",
+        definition: "A little dent in your cheek when you smile!",
+        definitionAudio: "audio/def-dimple.mp3",
+        image: "cards/dimple-card.jpg",
+        wordAudio: "audio/dimple.mp3",
+        sentenceAudio: "audio/ex-dimple.mp3"
+      },
+      {
+        id: "stroke",
+        word: "stroke",
+        example: "She gave the cat a gentle stroke!",
+        definition: "To pet something gently with your hand!",
+        definitionAudio: "audio/def-stroke.mp3",
+        image: "cards/stroke-card.jpg",
+        wordAudio: "audio/stroke.mp3",
+        sentenceAudio: "audio/ex-stroke.mp3"
+      },
+      {
+        id: "deceive",
+        word: "deceive",
+        example: "He tried to deceive his friend!",
+        definition: "To trick someone with a lie!",
+        definitionAudio: "audio/def-deceive.mp3",
+        image: "cards/deceive-card.jpg",
+        wordAudio: "audio/deceive.mp3",
+        sentenceAudio: "audio/ex-deceive.mp3"
+      },
+      {
+        id: "specific",
+        word: "specific",
+        example: "She picked a specific cupcake!",
+        definition: "One exact thing, not just any one!",
+        definitionAudio: "audio/def-specific.mp3",
+        image: "cards/specific-card.jpg",
+        wordAudio: "audio/specific.mp3",
+        sentenceAudio: "audio/ex-specific.mp3"
+      },
+      {
+        id: "benevolent",
+        word: "benevolent",
+        example: "The benevolent bear helped his friend!",
+        definition: "Kind, warm, and wanting to help!",
+        definitionAudio: "audio/def-benevolent.mp3",
+        image: "cards/benevolent-card.jpg",
+        wordAudio: "audio/benevolent.mp3",
+        sentenceAudio: "audio/ex-benevolent.mp3"
+      },
+      {
+        id: "utensils",
+        word: "utensils",
+        example: "Put the utensils on the table!",
+        definition: "Tools used for cooking and eating!",
+        definitionAudio: "audio/def-utensils.mp3",
+        image: "cards/utensils-card.jpg",
+        wordAudio: "audio/utensils.mp3",
+        sentenceAudio: "audio/ex-utensils.mp3"
+      },
+      {
+        id: "unjust",
+        word: "unjust",
+        example: "That tiny slice was unjust!",
+        definition: "Not fair and not right!",
+        definitionAudio: "audio/def-unjust.mp3",
+        image: "cards/unjust-card.jpg",
+        wordAudio: "audio/unjust.mp3",
+        sentenceAudio: "audio/ex-unjust.mp3"
+      },
+      {
+        id: "optional",
+        word: "optional",
+        example: "Adding sprinkles is optional!",
+        definition: "Your choice! You don't have to!",
+        definitionAudio: "audio/def-optional.mp3",
+        image: "cards/optional-card.jpg",
+        wordAudio: "audio/optional.mp3",
+        sentenceAudio: "audio/ex-optional.mp3"
+      },
+      {
+        id: "industrious",
+        word: "industrious",
+        example: "The industrious beaver built a dam!",
+        definition: "Always working hard and busy!",
+        definitionAudio: "audio/def-industrious.mp3",
+        image: "cards/industrious-card.jpg",
+        wordAudio: "audio/industrious.mp3",
+        sentenceAudio: "audio/ex-industrious.mp3"
+      },
+      {
+        id: "retrieve",
+        word: "retrieve",
+        example: "The dog ran to retrieve the ball!",
+        definition: "To go get something and bring it back!",
+        definitionAudio: "audio/def-retrieve.mp3",
+        image: "cards/retrieve-card.jpg",
+        wordAudio: "audio/retrieve.mp3",
+        sentenceAudio: "audio/ex-retrieve.mp3"
+      },
+      {
+        id: "menace",
+        word: "menace",
+        example: "The cat is a menace.",
+        definition: "Something that is a threat.",
+        definitionAudio: "audio/def-menace.mp3",
+        image: "cards/menace-card.jpg",
+        wordAudio: "audio/menace.mp3",
+        sentenceAudio: "audio/ex-menace.mp3"
+      },
+      {
+        id: "previously",
+        word: "previously",
+        example: "Previously, it was a small tree. Now, it is a big tree!",
+        definition: "Before now. At an earlier time.",
+        definitionAudio: "audio/def-previously.mp3",
+        image: "cards/previously-card.jpg",
+        wordAudio: "audio/previously.mp3",
+        sentenceAudio: "audio/ex-previously.mp3"
+      },
+      {
+        id: "characteristic",
+        word: "characteristic",
+        example: "A long neck is a characteristic of a giraffe.",
+        definition: "A special thing that makes someone or something different.",
+        definitionAudio: "audio/def-characteristic.mp3",
+        image: "cards/characteristic-card.jpg",
+        wordAudio: "audio/characteristic.mp3",
+        sentenceAudio: "audio/ex-characteristic.mp3"
+      },
+      {
+        id: "appearance",
+        word: "appearance",
+        example: "Her appearance is cute.",
+        definition: "How you look.",
+        definitionAudio: "audio/def-appearance.mp3",
+        image: "cards/appearance-card.jpg",
+        wordAudio: "audio/appearance.mp3",
+        sentenceAudio: "audio/ex-appearance.mp3"
+      },
+      {
+        id: "botch",
+        word: "botch",
+        example: "I botched the cake. Oh no, it fell down!",
+        definition: "to do something badly and mess it up.",
+        definitionAudio: "audio/def-botch.mp3",
+        image: "cards/botch-card.jpg",
+        wordAudio: "audio/botch.mp3",
+        sentenceAudio: "audio/ex-botch.mp3"
+      },
+      {
+        id: "boulder",
+        word: "boulder",
+        example: "A huge boulder blocked the road.",
+        definition: "A big rock.",
+        definitionAudio: "audio/def-boulder.mp3",
+        image: "cards/boulder-card.jpg",
+        wordAudio: "audio/boulder.mp3",
+        sentenceAudio: "audio/ex-boulder.mp3"
+      },
+      {
+        id: "disease",
+        word: "disease",
+        example: "Washing your hands helps stop disease.",
+        definition: "A sickness or illness.",
+        definitionAudio: "audio/def-disease.mp3",
+        image: "cards/disease-card.jpg",
+        wordAudio: "audio/disease.mp3",
+        sentenceAudio: "audio/ex-disease.mp3"
+      },
+      {
+        id: "exact-2",
+        word: "exact",
+        example: "Not more. Not less. A perfect match!",
+        definition: "Just right.",
+        definitionAudio: "audio/def-exact-2.mp3",
+        image: "cards/exact-2-card.jpg",
+        wordAudio: "audio/exact.mp3",
+        sentenceAudio: "audio/ex-exact-2.mp3"
+      },
+      {
+        id: "funeral",
+        word: "funeral",
+        example: "They go to a funeral.",
+        definition: "A ceremony for someone who died.",
+        definitionAudio: "audio/def-funeral.mp3",
+        image: "cards/funeral-card.jpg",
+        wordAudio: "audio/funeral.mp3",
+        sentenceAudio: "audio/ex-funeral.mp3"
+      },
+      {
+        id: "inability",
+        word: "inability",
+        example: "She has an inability to ride a bike.",
+        definition: "Not being able to do something.",
+        definitionAudio: "audio/def-inability.mp3",
+        image: "cards/inability-card.jpg",
+        wordAudio: "audio/inability.mp3",
+        sentenceAudio: "audio/ex-inability.mp3"
+      },
+      {
+        id: "cling",
+        word: "cling",
+        example: "The baby koala clings to its mom.",
+        image: "cards/cling-card.jpg",
+        wordAudio: "audio/cling.mp3",
+        sentenceAudio: "audio/ex-cling.mp3"
+      },
+      {
+        id: "mantel",
+        word: "mantel",
+        example: "The stockings are on the mantel.",
+        definition: "A shelf above a fireplace.",
+        definitionAudio: "audio/def-mantel.mp3",
+        image: "cards/mantel-card.jpg",
+        wordAudio: "audio/mantel.mp3",
+        sentenceAudio: "audio/ex-mantel.mp3"
+      },
+      {
+        id: "plague",
+        word: "plague",
+        example: "A plague spreads to many people.",
+        definition: "A serious disease that spreads widely.",
+        definitionAudio: "audio/def-plague.mp3",
+        image: "cards/plague-card.jpg",
+        wordAudio: "audio/plague.mp3",
+        sentenceAudio: "audio/ex-plague.mp3"
+      },
+      {
+        id: "rash",
+        word: "rash",
+        example: "I got an itchy rash on my arm.",
+        definition: "A red, bumpy skin problem.",
+        definitionAudio: "audio/def-rash.mp3",
+        image: "cards/rash-card.jpg",
+        wordAudio: "audio/rash.mp3",
+        sentenceAudio: "audio/ex-rash.mp3"
+      },
+      {
+        id: "savor",
+        word: "savor",
+        example: "I ate slowly to savor my ice cream.",
+        definition: "To enjoy something very much.",
+        definitionAudio: "audio/def-savor.mp3",
+        image: "cards/savor-card.jpg",
+        wordAudio: "audio/savor.mp3",
+        sentenceAudio: "audio/ex-savor.mp3"
+      },
+      {
+        id: "tedious",
+        word: "tedious",
+        example: "Math homework can be tedious.",
+        definition: "Something that is very boring.",
+        definitionAudio: "audio/def-tedious.mp3",
+        image: "cards/tedious-card.jpg",
+        wordAudio: "audio/tedious.mp3",
+        sentenceAudio: "audio/ex-tedious.mp3"
+      },
+      {
+        id: "suspended",
+        word: "suspended",
+        example: "The game is suspended. The lamp is suspended.",
+        definition: "1. Stopped for a while. 2. Hanging from above.",
+        definitionAudio: "audio/def-suspended.mp3",
+        image: "cards/suspended-card.jpg",
+        wordAudio: "audio/suspended.mp3",
+        sentenceAudio: "audio/ex-suspended.mp3"
+      },
+      {
+        id: "constellation",
+        word: "constellation",
+        example: "This is a constellation.",
+        definition: "A group of stars.",
+        definitionAudio: "audio/def-constellation.mp3",
+        image: "cards/constellation-card.jpg",
+        wordAudio: "audio/constellation.mp3",
+        sentenceAudio: "audio/ex-constellation.mp3"
+      },
+      {
+        id: "evaporate",
+        word: "evaporate",
+        example: "The sun made the puddle evaporate!",
+        definition: "When water turns into gas and floats away!",
+        definitionAudio: "audio/def-evaporate.mp3",
+        image: "cards/evaporate-card.jpg",
+        wordAudio: "audio/evaporate.mp3",
+        sentenceAudio: "audio/ex-evaporate.mp3"
+      },
+      {
+        id: "extinct",
+        word: "extinct",
+        example: "Dinosaurs became extinct a long time ago.",
+        definition: "Gone forever, with none left alive in the world!",
+        definitionAudio: "audio/def-extinct.mp3",
+        image: "cards/extinct-card.jpg",
+        wordAudio: "audio/extinct.mp3",
+        sentenceAudio: "audio/ex-extinct.mp3"
+      },
+      {
+        id: "thrift",
+        word: "thrift",
+        example: "Saving coins in a piggy bank shows thrift.",
+        definition: "Being careful with money and not wasting things!",
+        definitionAudio: "audio/def-thrift.mp3",
+        image: "cards/thrift-card.jpg",
+        wordAudio: "audio/thrift.mp3",
+        sentenceAudio: "audio/ex-thrift.mp3"
+      },
+      {
+        id: "scene",
+        word: "scene",
+        example: "The sunset made a beautiful scene.",
+        definition: "A place or part of a story, movie, or real life!",
+        definitionAudio: "audio/def-scene.mp3",
+        image: "cards/scene-card.jpg",
+        wordAudio: "audio/scene.mp3",
+        sentenceAudio: "audio/ex-scene.mp3"
+      },
+      {
+        id: "explode",
+        word: "explode",
+        example: "The balloon will explode if you blow too much!",
+        definition: "To burst apart suddenly with a big bang!",
+        definitionAudio: "audio/def-explode.mp3",
+        image: "cards/explode-card.jpg",
+        wordAudio: "audio/explode.mp3",
+        sentenceAudio: "audio/ex-explode.mp3"
+      },
+      {
+        id: "secondhand",
+        word: "secondhand",
+        example: "I bought a secondhand bike that rides great!",
+        definition: "Owned or used by someone else before you!",
+        definitionAudio: "audio/def-secondhand.mp3",
+        image: "cards/secondhand-card.jpg",
+        wordAudio: "audio/secondhand.mp3",
+        sentenceAudio: "audio/ex-secondhand.mp3"
+      },
+      {
+        id: "sensation",
+        word: "sensation",
+        example: "The cold wind gave him a chilly sensation on his cheeks.",
+        definition: "A feeling in your body, like feeling warm, cold, or excited.",
+        definitionAudio: "audio/def-sensation.mp3",
+        image: "cards/sensation-card.jpg",
+        wordAudio: "audio/sensation.mp3",
+        sentenceAudio: "audio/ex-sensation.mp3"
+      },
+      {
+        id: "various",
+        word: "various",
+        example: "The garden has various colorful flowers.",
+        definition: "Many different kinds of things.",
+        definitionAudio: "audio/def-various.mp3",
+        image: "cards/various-card.jpg",
+        wordAudio: "audio/various.mp3",
+        sentenceAudio: "audio/ex-various.mp3"
+      },
+      {
+        id: "consider",
+        word: "consider",
+        example: "Please consider your friend's feelings before you speak.",
+        definition: "To think carefully about something before you decide.",
+        definitionAudio: "audio/def-consider.mp3",
+        image: "cards/consider-card.jpg",
+        wordAudio: "audio/consider.mp3",
+        sentenceAudio: "audio/ex-consider.mp3"
+      },
+      {
+        id: "memorable",
+        word: "memorable",
+        example: "Our camping trip under the stars was so memorable!",
+        definition: "Special and easy to remember for a long time.",
+        definitionAudio: "audio/def-memorable.mp3",
+        image: "cards/memorable-card.jpg",
+        wordAudio: "audio/memorable.mp3",
+        sentenceAudio: "audio/ex-memorable.mp3"
+      },
+      {
+        id: "hide-away",
+        word: "hide away",
+        example: "The squirrel likes to hide away acorns in the tree hole.",
+        definition: "To put something or yourself in a secret place where no one can see.",
+        definitionAudio: "audio/def-hide-away.mp3",
+        image: "cards/hide-away-card.jpg",
+        wordAudio: "audio/hide-away.mp3",
+        sentenceAudio: "audio/ex-hide-away.mp3"
+      },
+      {
+        id: "hermit",
+        word: "hermit",
+        example: "The gentle hermit lived quietly in a cozy cabin in the woods.",
+        definition: "Someone who lives all alone, far away from other people.",
+        definitionAudio: "audio/def-hermit.mp3",
+        image: "cards/hermit-card.jpg",
+        wordAudio: "audio/hermit.mp3",
+        sentenceAudio: "audio/ex-hermit.mp3"
+      },
+      {
+        id: "suds",
+        word: "suds",
+        example: "The bathtub was filled with soft, bubbly suds!",
+        definition: "Lots of fluffy white soap bubbles made with water.",
+        definitionAudio: "audio/def-suds.mp3",
+        image: "cards/suds-card.jpg",
+        wordAudio: "audio/suds.mp3",
+        sentenceAudio: "audio/ex-suds.mp3"
+      },
+      {
+        id: "sudsed",
+        word: "sudsed",
+        example: "She sudsed up her hands with soap before dinner.",
+        definition: "Washed or covered with lots of soapy bubbles.",
+        definitionAudio: "audio/def-sudsed.mp3",
+        image: "cards/sudsed-card.jpg",
+        wordAudio: "audio/sudsed.mp3",
+        sentenceAudio: "audio/ex-sudsed.mp3"
+      },
+      {
+        id: "phony",
+        word: "phony",
+        example: "The detective spotted the phony mustache right away!",
+        definition: "Not real or pretending to be something it is not.",
+        definitionAudio: "audio/def-phony.mp3",
+        image: "cards/phony-card.jpg",
+        wordAudio: "audio/phony.mp3",
+        sentenceAudio: "audio/ex-phony.mp3"
+      },
+      {
+        id: "forage",
+        word: "forage",
+        example: "The little rabbits forage for berries and fresh leaves.",
+        definition: "To search around carefully to find food.",
+        definitionAudio: "audio/def-forage.mp3",
+        image: "cards/forage-card.jpg",
+        wordAudio: "audio/forage.mp3",
+        sentenceAudio: "audio/ex-forage.mp3"
+      }
+    ];
+
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function seededPick(list, count, seedStr) {
+      let s = hashString(seedStr);
+      const arr = list.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, count);
+    }
+
+    // ===== 랜덤 한 바퀴 반복 + 연속 6번이면 60일 쉼 + 60일 뒤 확인 2번이면 졸업 =====
+    // localStorage[vocab_random_v1]
+    // words[id] = {streak, nextDue, restCount, graduated, lastReviewed, choice, base}
+    //   - streak: 연속으로 👍 아는 거! 를 누른 횟수 (0~6)
+    //   - nextDue: 날짜가 있으면 그날까지 쉼(덱에 안 나옴), 비어 있으면 랜덤 반복 대상
+    //   - restCount: 60일 쉼 뒤 확인에서 👍 아는 거! 를 만난 횟수 (2번이면 졸업)
+    //   - graduated: true면 덱에서 제외(졸업)
+    //   - base: 그날 처음 누르기 전 상태 {streak, nextDue, restCount, graduated}.
+    //           같은 날 고쳐 눌러도 base 기준으로 계산해 하루 1회만 반영된다.
+    const STORE_KEY = "vocab_random_v1";
+    const DECK_SIZE = 5;
+    const GOAL = 6;
+    const REST_DAYS = 60;
+    const GRADUATE_COUNT = 2;
+
+    function loadStore() {
+      let d = null;
+      try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
+      const s = d && typeof d === "object" ? d : {};
+      return {
+        words: s.words && typeof s.words === "object" ? s.words : {},
+        seen: Array.isArray(s.seen) ? s.seen : [],
+        date: typeof s.date === "string" ? s.date : "",
+        deck: Array.isArray(s.deck) ? s.deck : [],
+        retry: Array.isArray(s.retry) ? s.retry.filter((id) => typeof id === "string") : []
+      };
+    }
+    function saveStore(patch) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign(loadStore(), patch))); } catch (e) {}
+    }
+    function loadSrs() { return loadStore().words; }
+
+    function parseDateKey(key) {
+      const [y, m, d] = String(key).split("-").map(Number);
+      return new Date(y || 1970, (m || 1) - 1, d || 1);
+    }
+    function formatDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+    function addDaysToKey(key, days) {
+      const t = parseDateKey(key);
+      t.setDate(t.getDate() + days);
+      return formatDateKey(t);
+    }
+    function daysBetweenKeys(fromKey, toKey) {
+      return Math.round((parseDateKey(toKey).getTime() - parseDateKey(fromKey).getTime()) / 86400000);
+    }
+
+    function normFields(x) {
+      return {
+        streak: Math.max(0, Math.min(GOAL, Math.floor(Number(x && x.streak) || 0))),
+        nextDue: x && typeof x.nextDue === "string" ? x.nextDue : "",
+        restCount: Math.max(0, Math.floor(Number(x && x.restCount) || 0)),
+        graduated: !!(x && x.graduated === true)
+      };
+    }
+    function normRec(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const rec = normFields(raw);
+      rec.lastReviewed = typeof raw.lastReviewed === "string" ? raw.lastReviewed : "";
+      rec.choice = raw.choice === "known" || raw.choice === "unknown" ? raw.choice : null;
+      rec.base = raw.base && typeof raw.base === "object" ? normFields(raw.base) : normFields(rec);
+      return rec;
+    }
+    function recOf(store, cardId) {
+      const raw = store.words[cardId];
+      if (!raw) return null;
+      return normRec(raw);
+    }
+    function getChoiceForToday(rec) {
+      return rec && rec.lastReviewed === todayKey ? rec.choice : null;
+    }
+
+    function rateCardSrs(cardId, choice) {
+      const store = loadStore();
+      const prev = recOf(store, cardId);
+      // 같은 날 고쳐 눌러도 그날 처음 상태(base)를 기준으로 계산 (하루 한 번만 반영)
+      const base = prev && prev.lastReviewed === todayKey ? prev.base : (prev ? normFields(prev) : normFields(null));
+      let next;
+      if (base.graduated) {
+        // 졸업한 단어: 아는 거!는 졸업 유지, 뭐더라?는 졸업 해제 후 랜덤 반복으로 복귀
+        next = choice === "unknown" ? normFields(null) : base;
+      } else if (base.nextDue && base.nextDue > todayKey) {
+        // 쉬는 중: 아는 거!는 그대로 유지(카운트 안 오름), 뭐더라?는 랜덤 반복으로 복귀
+        next = choice === "unknown" ? normFields(null) : base;
+      } else if (base.nextDue && base.nextDue <= todayKey) {
+        // 60일 뒤 확인 도래
+        if (choice === "known") {
+          const restCount = (base.restCount || 0) + 1;
+          if (restCount >= GRADUATE_COUNT) {
+            next = { streak: GOAL, nextDue: "", restCount, graduated: true }; // 졸업!
+          } else {
+            next = { streak: GOAL, nextDue: addDaysToKey(todayKey, REST_DAYS), restCount, graduated: false }; // 다시 60일 쉼
+          }
+        } else {
+          next = normFields(null); // 0부터 랜덤 반복 복귀
+        }
+      } else {
+        // 일반 활성 단어 (새 단어 / 연속 1~5번)
+        if (choice === "known") {
+          const streak = Math.min(GOAL, (base.streak || 0) + 1);
+          if (streak >= GOAL) {
+            next = { streak, nextDue: addDaysToKey(todayKey, REST_DAYS), restCount: 0, graduated: false }; // 60일 쉼 진입
+          } else {
+            next = { streak, nextDue: "", restCount: 0, graduated: false };
+          }
+        } else {
+          next = normFields(null);
+        }
+      }
+      store.words[cardId] = Object.assign({}, next, { lastReviewed: todayKey, choice, base });
+      if (!store.seen.includes(cardId)) store.seen.push(cardId);
+      saveStore({ words: store.words, seen: store.seen });
+      return store.words[cardId];
+    }
+
+    function getSrsBadge(card, words) {
+      const rec = normRec(words[card.id]);
+      if (!rec) return { text: "새 단어", cls: "new" };
+      if (rec.graduated) return { text: "🎓 졸업", cls: "graduated" };
+      if (rec.nextDue && rec.nextDue <= todayKey) return { text: "오늘 확인", cls: "due" };
+      if (rec.nextDue) {
+        const days = Math.max(1, daysBetweenKeys(todayKey, rec.nextDue));
+        return { text: `${days}일 뒤`, cls: "later" };
+      }
+      if (!rec.streak) return { text: "다시 볼래요", cls: "due" };
+      return { text: `연속 ${rec.streak}/${GOAL}`, cls: "later" };
+    }
+
+    function shuffle(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 덱 뽑기: ① 60일 뒤 확인 도래 → ② 새/모르는 단어 최대 2개 → ③ 랜덤 복습(활성)
+    //          → ④ 한 바퀴 소진 시 seen 리셋 후 채움 → ⑤ 쉬는 중 단어로 보충 (졸업 단어는 제외)
+    function pickNextDeck() {
+      const store = loadStore();
+      const rec = (c) => recOf(store, c.id) || normFields(null);
+      const rawHas = (c) => Object.prototype.hasOwnProperty.call(store.words, c.id);
+      const current = new Set(store.deck);
+      const deck = [];
+      const has = (c) => deck.some((d) => d.id === c.id);
+      const notGrad = VOCAB_DB.filter((c) => !rec(c).graduated);
+
+      // ① 60일 뒤 확인 도래 (오래된 순)
+      const due = notGrad.filter((c) => rec(c).nextDue && rec(c).nextDue <= todayKey)
+        .sort((a, b) => rec(a).nextDue.localeCompare(rec(b).nextDue));
+      for (const c of due) { if (deck.length < DECK_SIZE) deck.push(c); }
+
+      // ② 새 단어 또는 모르는 단어 최대 2개 (직전 덱 단어와 안 겹치게 우선)
+      const isFresh = (c) => !rawHas(c) || (rec(c).streak === 0 && !rec(c).nextDue && !rec(c).graduated);
+      const freshPool = notGrad.filter((c) => !has(c) && isFresh(c));
+      const fresh = shuffle(freshPool.filter((c) => !current.has(c.id)))
+        .concat(shuffle(freshPool.filter((c) => current.has(c.id))));
+      const freshSlots = Math.min(2, DECK_SIZE - deck.length);
+      let freshCount = 0;
+      for (const c of fresh) {
+        if (freshCount >= freshSlots || deck.length >= DECK_SIZE) break;
+        if (!has(c)) { deck.push(c); freshCount++; }
+      }
+
+      // ③ 랜덤 복습: 아직 쉬지도 졸업도 안 한 활성 단어 중 이번 바퀴에 안 본 단어
+      const active = notGrad.filter((c) => !rec(c).nextDue);
+      const review = shuffle(active.filter((c) => !has(c) && !store.seen.includes(c.id)));
+      for (const c of review) { if (deck.length < DECK_SIZE) deck.push(c); }
+
+      // ④ 한 바퀴 소진 시: seen 리셋 후 남은 활성 단어로 채움 (직전 덱 회피 우선)
+      if (deck.length < DECK_SIZE) {
+        store.seen = [];
+        const rest = active.filter((c) => !has(c));
+        const ordered = shuffle(rest.filter((c) => !current.has(c.id)))
+          .concat(shuffle(rest.filter((c) => current.has(c.id))));
+        for (const c of ordered) { if (deck.length < DECK_SIZE) deck.push(c); }
+      }
+
+      // ⑤ 그래도 부족하면 쉬는 중인 단어를 nextDue 임박 순으로 보충 (전부 졸업이라도 에러 없이)
+      if (deck.length < DECK_SIZE) {
+        const resting = notGrad.filter((c) => rec(c).nextDue && rec(c).nextDue > todayKey && !has(c))
+          .sort((a, b) => rec(a).nextDue.localeCompare(rec(b).nextDue));
+        for (const c of resting) { if (deck.length < DECK_SIZE) deck.push(c); }
+      }
+
+      saveStore({ seen: store.seen, date: todayKey, deck: deck.map((c) => c.id), retry: [] });
+      return deck;
+    }
+
+    function restoreOrPickDeck() {
+      const store = loadStore();
+      if (store.date === todayKey) {
+        const cards = store.deck.map((id) => VOCAB_DB.find((c) => c.id === id));
+        if (cards.length && cards.every(Boolean)) return cards;
+      }
+      return pickNextDeck();
+    }
+
+    const todayKey = getTodayKey();
+    let roundOffset = 0;
+    try {
+      roundOffset = Number(sessionStorage.getItem("vocab_round_offset") || "0") || 0;
+    } catch (e) {}
+    let dailyDeck = restoreOrPickDeck();
+    let currentIndex = 0;
+    let revealed = false;
+    let finishedToday = false;
+    let playbackRate = 1;
+
+    // "뭐더라?" 단어는 덱 끝에 한 번 더 (두 번째 답은 기록하지 않음)
+    let retryIds = loadStore().retry.filter((id) => dailyDeck.some((c) => c.id === id));
+    let retryAnswers = {};
+    let editableIndex = null; // 오늘 처음 답한 카드는 떠나기 전까지 고칠 수 있음
+
+    function getQueue() {
+      return dailyDeck.concat(retryIds.map((id) => VOCAB_DB.find((c) => c.id === id)));
+    }
+    function syncRetry(cardId) {
+      const unknown = getChoiceForToday(recOf(loadStore(), cardId)) === "unknown";
+      if (unknown && !retryIds.includes(cardId)) retryIds.push(cardId);
+      if (!unknown) retryIds = retryIds.filter((id) => id !== cardId);
+      saveStore({ retry: retryIds });
+    }
+    function goTo(index, autoPlay) {
+      stopAudio();
+      currentIndex = index;
+      revealed = false;
+      editableIndex = null;
+      renderDaily();
+      if (autoPlay) playCurrentWord();
+    }
+    function playCurrentWord() {
+      const card = getQueue()[currentIndex];
+      playAudio(card.wordAudio, card.word, revealed ? playWordBtn : mysteryListenBtn);
+    }
+
+    const player = document.getElementById("player");
+    const playWordBtn = document.getElementById("playWordBtn");
+    const playSentenceBtn = document.getElementById("playSentenceBtn");
+    const mysteryListenBtn = document.getElementById("mysteryListenBtn");
+
+    // 문장 듣기(정의 → 0.5초 쉼 → 예문) 시퀀스용 상태
+    // seqToken: 재생/대기를 시작할 때마다 증가. 콜백은 자기 토큰이 최신일 때만 동작한다.
+    // seqTimer: 정의 → 예문 사이 500ms 대기 타이머 ID
+    // seqActive: 문장 듣기 시퀀스가 진행 중인지 (속도 변경 시 취소 판단용)
+    let seqToken = 0;
+    let seqTimer = null;
+    let seqActive = false;
+    const SEQ_PAUSE_MS = 500;
+
+    function stopAudio() {
+      seqToken += 1;
+      if (seqTimer !== null) { clearTimeout(seqTimer); seqTimer = null; }
+      seqActive = false;
+      [playWordBtn, playSentenceBtn, mysteryListenBtn].forEach(b => b.classList.remove("playing"));
+      player.onended = null;
+      player.onerror = null;
+      try { player.pause(); } catch (e) {}
+      if ("speechSynthesis" in window && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    // src 하나를 재생. token이 최신일 때만 onended/onerror가 동작한다.
+    // onDone이 있으면 끝났을 때 버튼 하이라이트를 유지한 채 다음 단계로 넘긴다.
+    function playClip(src, fallbackText, activeBtn, token, onDone) {
+      const clearActive = () => {
+        if (activeBtn) activeBtn.classList.remove("playing");
+      };
+      const isStale = () => token !== seqToken;
+
+      const finish = () => {
+        if (isStale()) return;
+        if (onDone) onDone();
+        else { seqActive = false; clearActive(); }
+      };
+
+      const fallback = () => {
+        if (player.onerror !== fallback) return;
+        if (isStale()) return;
+        if (onDone) {
+          // 시퀀스 첫 단계(정의) 실패: TTS 대신 바로 예문 단계로 넘어간다.
+          onDone();
+          return;
+        }
+        seqActive = false;
+        clearActive();
+        if ("speechSynthesis" in window && fallbackText) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(fallbackText);
+            u.lang = "en-US";
+            u.rate = playbackRate;
+            window.speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      };
+
+      player.src = (window.VOCAB_AUDIO && window.VOCAB_AUDIO[src]) || src;
+      player.playbackRate = playbackRate;
+      player.onended = finish;
+      player.onerror = fallback;
+
+      try {
+        const p = player.play();
+        if (p && typeof p.catch === "function") p.catch(() => { if (player.onerror === fallback) fallback(); });
+      } catch (e) {
+        fallback();
+      }
+    }
+
+    function playAudio(src, fallbackText, activeBtn) {
+      stopAudio();
+      if (activeBtn) activeBtn.classList.add("playing");
+      playClip(src, fallbackText, activeBtn, seqToken, null);
+    }
+
+    // 💬 문장 듣기: 정의 음원 → 0.5초 쉼 → 예문 음원 (정의가 없으면 예문만)
+    function playSentence() {
+      const card = getQueue()[currentIndex];
+      stopAudio();
+      playSentenceBtn.classList.add("playing");
+      const token = seqToken;
+      seqActive = true;
+      if (!card.definitionAudio) {
+        playClip(card.sentenceAudio, card.example, playSentenceBtn, token, null);
+        return;
+      }
+      playClip(card.definitionAudio, null, playSentenceBtn, token, () => {
+        if (token !== seqToken) return;
+        if (seqTimer !== null) { clearTimeout(seqTimer); seqTimer = null; }
+        seqTimer = setTimeout(() => {
+          seqTimer = null;
+          if (token !== seqToken) return;
+          playClip(card.sentenceAudio, card.example, playSentenceBtn, token, null);
+        }, SEQ_PAUSE_MS);
+      });
+    }
+
+    function renderDaily() {
+      const studyArea = document.getElementById("studyArea");
+      const doneScreen = document.getElementById("doneScreen");
+
+      if (finishedToday) {
+        studyArea.classList.add("hidden");
+        doneScreen.classList.remove("hidden");
+        const doneWords = document.getElementById("doneWords");
+        doneWords.innerHTML = "";
+        const doneSeen = new Set();
+        dailyDeck.forEach((c) => {
+          if (doneSeen.has(c.id)) return;
+          doneSeen.add(c.id);
+          const chip = document.createElement("span");
+          chip.className = "done-chip";
+          chip.textContent = c.word;
+          doneWords.appendChild(chip);
+        });
+        return;
+      }
+
+      studyArea.classList.remove("hidden");
+      doneScreen.classList.add("hidden");
+
+      const queue = getQueue();
+      const card = queue[currentIndex];
+      const isRetry = currentIndex >= dailyDeck.length;
+      document.getElementById("dateSubtitle").textContent = `${todayKey} 오늘의 5단어 · 전체 ${VOCAB_DB.length}장`;
+      document.getElementById("deckLabel").textContent = `오늘의 카드 (${currentIndex + 1} / ${queue.length})`;
+
+      const mysteryBox = document.getElementById("mysteryBox");
+      const img = document.getElementById("cardImg");
+      const audioCard = document.getElementById("audioCard");
+      const rateCard = document.getElementById("rateCard");
+      const ratePrompt = document.getElementById("ratePrompt");
+      const rateForgotBtn = document.getElementById("rateForgotBtn");
+      const rateKnowBtn = document.getElementById("rateKnowBtn");
+      const srsWords = loadSrs();
+      const rec = normRec(srsWords[card.id]);
+      const todayChoice = isRetry ? retryAnswers[card.id] : getChoiceForToday(rec);
+
+      if (!revealed) {
+        mysteryBox.classList.remove("hidden");
+        img.classList.add("hidden");
+        audioCard.classList.add("hidden");
+        document.getElementById("mysteryStep").textContent = isRetry ? "🔁 한 번 더!" : `${currentIndex + 1} / ${dailyDeck.length}번째 단어`;
+        document.getElementById("mysteryWord").textContent = card.word;
+      } else {
+        mysteryBox.classList.add("hidden");
+        img.classList.remove("hidden");
+        audioCard.classList.remove("hidden");
+        if (img.getAttribute("src") !== card.image) img.src = card.image;
+        img.alt = `${card.word} 그림카드`;
+      }
+
+      // 두 버튼(🤔 뭐더라? / 👍 아는 거!)은 그림카드가 가려진 단어 화면에서부터 항상 보인다.
+      // 누르면 복습 기록을 저장하면서 그림카드가 펼쳐지고, 공개 후에도 바로 고쳐 누를 수 있다.
+      rateCard.classList.remove("hidden");
+      ratePrompt.textContent = "단어만 보고 먼저 골라 보세요!";
+      ratePrompt.classList.toggle("hidden", revealed);
+
+      const rateButtons = [
+        [rateForgotBtn, "unknown"],
+        [rateKnowBtn, "known"]
+      ];
+      rateButtons.forEach(([btn, key]) => {
+        const selected = todayChoice === key;
+        btn.classList.toggle("selected", selected);
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      prevBtn.disabled = currentIndex === 0;
+
+      if (!revealed) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = "👆 먼저 골라 보세요";
+        nextBtn.classList.remove("finish");
+      } else {
+        nextBtn.disabled = false;
+        if (currentIndex === queue.length - 1) {
+          nextBtn.textContent = "오늘 끝! 🎉";
+          nextBtn.classList.add("finish");
+        } else {
+          nextBtn.textContent = "다음 ▶";
+          nextBtn.classList.remove("finish");
+        }
+      }
+
+      const pillsRow = document.getElementById("pillsRow");
+      pillsRow.innerHTML = "";
+      queue.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "card-pill";
+        if (idx === currentIndex) btn.classList.add("current");
+        const pillRec = normRec(srsWords[c.id]);
+        if (idx < dailyDeck.length ? getChoiceForToday(pillRec) : retryAnswers[c.id]) btn.classList.add("rated");
+        btn.textContent = idx < dailyDeck.length ? `${idx + 1}. ${c.word}` : `🔁 ${c.word}`;
+        btn.onclick = () => goTo(idx, false);
+        pillsRow.appendChild(btn);
+      });
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById("libraryGrid");
+      grid.innerHTML = "";
+      const srsWords = loadSrs();
+      VOCAB_DB.forEach((card) => {
+        const item = document.createElement("div");
+        item.className = "lib-item";
+
+        const wrap = document.createElement("div");
+        wrap.className = "lib-thumb-wrap";
+
+        const img = document.createElement("img");
+        img.className = "lib-thumb";
+        img.src = card.image;
+        img.alt = card.word;
+        img.onclick = () => {
+          playAudio(card.wordAudio, card.word, null);
+        };
+
+        const badgeInfo = getSrsBadge(card, srsWords);
+        const badge = document.createElement("span");
+        badge.className = `srs-badge ${badgeInfo.cls}`;
+        badge.textContent = badgeInfo.text;
+
+        wrap.appendChild(img);
+        wrap.appendChild(badge);
+
+        const btn = document.createElement("button");
+        btn.className = "lib-speak";
+        btn.textContent = "🔊 발음 듣기";
+        btn.onclick = () => playAudio(card.wordAudio, card.word, btn);
+
+        item.appendChild(wrap);
+        item.appendChild(btn);
+        grid.appendChild(item);
+      });
+    }
+
+    mysteryListenBtn.onclick = playCurrentWord;
+
+    // 두 버튼 중 하나를 누르면 즉시 학습 기록을 저장하면서 그림카드가 펼쳐진다.
+    // 처음 답한 카드는 떠나기 전까지 고쳐 누를 수 있다.
+    function handleRateChoice(choice) {
+      const id = getQueue()[currentIndex].id;
+      const firstReveal = !revealed;
+      if (currentIndex >= dailyDeck.length) {
+        retryAnswers[id] = choice;
+      } else {
+        const rec = normRec(loadSrs()[id]);
+        const answered = getChoiceForToday(rec);
+        if (!answered) editableIndex = currentIndex;
+        // 나중에 "아는 거!"로 올려 누르는 것은 반영하지 않음
+        if (!answered || editableIndex === currentIndex || choice === "unknown") rateCardSrs(id, choice);
+        syncRetry(id);
+      }
+      revealed = true;
+      renderDaily();
+      if (firstReveal) playCurrentWord(); // 그림카드가 보일 때 자동 발음
+    }
+
+    document.getElementById("rateForgotBtn").onclick = () => handleRateChoice("unknown");
+    document.getElementById("rateKnowBtn").onclick = () => handleRateChoice("known");
+
+    playWordBtn.onclick = playCurrentWord;
+
+    playSentenceBtn.onclick = playSentence;
+
+    document.getElementById("prevBtn").onclick = () => {
+      if (currentIndex > 0) {
+        stopAudio();
+        goTo(currentIndex - 1, false);
+      }
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      if (!revealed) return;
+      if (currentIndex < getQueue().length - 1) {
+        stopAudio();
+        goTo(currentIndex + 1, true); // 다음 버튼: 자동 발음
+      } else {
+        stopAudio();
+        finishedToday = true;
+        renderDaily();
+      }
+    };
+
+    function pickNextFive() {
+      stopAudio();
+      roundOffset += 1;
+      try {
+        sessionStorage.setItem("vocab_round_offset", String(roundOffset));
+      } catch (e) {}
+      dailyDeck = pickNextDeck();
+      retryIds = [];
+      retryAnswers = {};
+      editableIndex = null;
+      currentIndex = 0;
+      revealed = false;
+      finishedToday = false;
+      renderDaily();
+    }
+
+    document.getElementById("shuffleBtn").onclick = pickNextFive;
+    document.getElementById("moreBtn").onclick = pickNextFive;
+    document.getElementById("reviewBtn").onclick = () => {
+      stopAudio();
+      finishedToday = false;
+      goTo(0, true);
+    };
+
+    document.querySelectorAll(".speed-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        playbackRate = Number(btn.dataset.rate);
+        if (seqActive) stopAudio(); // 문장 듣기 진행 중에 속도를 바꾸면 깔끔하게 취소
+      };
+    });
+
+    const tabDaily = document.getElementById("tabDaily");
+    const tabAll = document.getElementById("tabAll");
+    const dailyView = document.getElementById("dailyView");
+    const allView = document.getElementById("allView");
+
+    tabDaily.onclick = () => {
+      stopAudio();
+      tabDaily.classList.add("active");
+      tabAll.classList.remove("active");
+      dailyView.classList.remove("hidden");
+      allView.classList.add("hidden");
+    };
+
+    tabAll.onclick = () => {
+      stopAudio();
+      tabAll.classList.add("active");
+      tabDaily.classList.remove("active");
+      allView.classList.remove("hidden");
+      dailyView.classList.add("hidden");
+      renderLibrary();
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (allView && !allView.classList.contains("hidden")) return;
+      if (finishedToday) return;
+      if (e.key === "ArrowLeft") {
+        document.getElementById("prevBtn").click();
+      } else if (e.key === "ArrowRight") {
+        if (revealed) document.getElementById("nextBtn").click();
+      } else if (e.key === " " && document.activeElement?.tagName !== "BUTTON") {
+        e.preventDefault();
+        playCurrentWord();
+      }
+    });
+
+    tabAll.textContent = `📚 전체 단어 (${VOCAB_DB.length})`;
+    renderDaily();
+    renderLibrary();
+  </script>
+</body>
+</html>
